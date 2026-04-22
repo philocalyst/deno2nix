@@ -77,6 +77,15 @@ denoConfigHook() {
   }
   installDeps
 
+  # The reconstructed npm tree can contain package shims and binaries that
+  # need executable bits for postinstall validation steps such as esbuild's.
+  if [[ -d ./node_modules ]]; then
+    find ./node_modules \
+      \( -path '*/node_modules/*/bin/*' -o -path '*/node_modules/.bin/*' \) \
+      -type f \
+      -exec chmod +x {} +
+  fi
+
   if ! deno install $denoInstallFlags_ $denoFlags_; then
     echo
     echo "ERROR: deno failed to install dependencies"
